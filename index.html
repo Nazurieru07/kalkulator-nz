@@ -1,0 +1,1371 @@
+<!DOCTYPE html>
+<html lang="id" class="dark">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
+  <meta name="theme-color" content="#0f172a" id="theme-color-meta" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <title>Kalkulator Presisi — 0 • 00 • 000</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@500;600;700&display=swap" rel="stylesheet" />
+
+  <script>
+    tailwind.config = {
+      darkMode: 'class',
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['Inter', 'system-ui', 'sans-serif'],
+            mono: ['JetBrains Mono', 'monospace'],
+          },
+        },
+      },
+    };
+  </script>
+
+  <style>
+    :root {
+      --bg-page: #f1f5f9;
+      --bg-card: #ffffff;
+      --bg-display: #f8fafc;
+      --bg-btn: #f1f5f9;
+      --bg-btn-hover: #e2e8f0;
+      --bg-btn-op: #e0e7ff;
+      --text-btn-op: #4338ca;
+      --bg-btn-util: #e2e8f0;
+      --text-btn-util: #334155;
+      --text-primary: #0f172a;
+      --text-secondary: #64748b;
+      --border-subtle: rgba(15, 23, 42, 0.08);
+      --accent-primary: #4f46e5;
+      --accent-secondary: #6366f1;
+    }
+
+    html.dark {
+      --bg-page: #070b14;
+      --bg-card: #0f172a;
+      --bg-display: #131c31;
+      --bg-btn: #1e293b;
+      --bg-btn-hover: #293548;
+      --bg-btn-op: rgba(99, 102, 241, 0.18);
+      --text-btn-op: #818cf8;
+      --bg-btn-util: #273449;
+      --text-btn-util: #cbd5e1;
+      --text-primary: #f8fafc;
+      --text-secondary: #94a3b8;
+      --border-subtle: rgba(255, 255, 255, 0.07);
+      --accent-primary: #6366f1;
+      --accent-secondary: #818cf8;
+    }
+
+    * {
+      box-sizing: border-box;
+      -webkit-tap-highlight-color: transparent;
+      user-select: none;
+    }
+
+    body {
+      margin: 0;
+      padding: 0;
+      background-color: var(--bg-page);
+      color: var(--text-primary);
+      font-family: 'Inter', sans-serif;
+      height: 100dvh;
+      width: 100vw;
+      overflow: hidden;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      transition: background-color 0.35s ease, color 0.35s ease;
+    }
+
+    /* Kontainer utama seperti aplikasi native di HP */
+    .app-shell {
+      width: 100%;
+      height: 100dvh;
+      max-width: 440px;
+      background-color: var(--bg-card);
+      display: flex;
+      flex-direction: column;
+      padding-top: max(env(safe-area-inset-top), 12px);
+      padding-bottom: max(env(safe-area-inset-bottom), 14px);
+      padding-left: 16px;
+      padding-right: 16px;
+      position: relative;
+      overflow: hidden;
+      transition: background-color 0.35s ease, box-shadow 0.35s ease;
+    }
+
+    @media (min-width: 640px) {
+      .app-shell {
+        height: min(860px, 94dvh);
+        border-radius: 32px;
+        border: 1px solid var(--border-subtle);
+        box-shadow: 0 25px 60px -15px rgba(0, 0, 0, 0.35);
+      }
+    }
+
+    /* Layar Tampilan Kalkulator */
+    .display-panel {
+      background-color: var(--bg-display);
+      border: 1px solid var(--border-subtle);
+      border-radius: 24px;
+      padding: 16px 20px;
+      display: flex;
+      flex-direction: column;
+      justify-content: flex-end;
+      min-height: 165px;
+      flex-shrink: 0;
+      position: relative;
+      transition: background-color 0.35s ease, border-color 0.35s ease;
+    }
+
+    /* Custom Scrollbar untuk ekspresi panjang */
+    .no-scrollbar::-webkit-scrollbar {
+      display: none;
+    }
+    .no-scrollbar {
+      -ms-overflow-style: none;
+      scrollbar-width: none;
+    }
+
+    /* Tombol Kalkulator dengan animasi tactile spring & ripple */
+    .calc-btn {
+      position: relative;
+      overflow: hidden;
+      border: none;
+      border-radius: 20px;
+      font-weight: 600;
+      cursor: pointer;
+      touch-action: manipulation;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      transition: transform 0.14s cubic-bezier(0.34, 1.56, 0.64, 1), background-color 0.2s ease, box-shadow 0.2s ease;
+    }
+
+    .calc-btn:active,
+    .calc-btn.is-pressed {
+      transform: scale(0.92);
+    }
+
+    .btn-num {
+      background-color: var(--bg-btn);
+      color: var(--text-primary);
+      font-size: 1.45rem;
+    }
+
+    .btn-num:hover {
+      background-color: var(--bg-btn-hover);
+    }
+
+    /* Tombol Khusus 00 & 000 */
+    .btn-multi-zero {
+      background-color: var(--bg-btn);
+      color: var(--text-primary);
+      font-size: 1.15rem;
+      letter-spacing: -0.03em;
+      border: 1px solid var(--border-subtle);
+    }
+
+    .btn-multi-zero:hover {
+      background-color: var(--bg-btn-hover);
+    }
+
+    .btn-util {
+      background-color: var(--bg-btn-util);
+      color: var(--text-btn-util);
+      font-size: 1.25rem;
+    }
+
+    .btn-op {
+      background-color: var(--bg-btn-op);
+      color: var(--text-btn-op);
+      font-size: 1.5rem;
+    }
+
+    .btn-equals {
+      background: linear-gradient(135deg, #4f46e5 0%, #7c3aed 100%);
+      color: #ffffff;
+      font-size: 1.65rem;
+      box-shadow: 0 10px 22px -6px rgba(99, 102, 241, 0.5);
+    }
+
+    .btn-equals:hover {
+      filter: brightness(1.07);
+    }
+
+    /* Efek Gelombang Ripple saat disentuh */
+    .ripple-circle {
+      position: absolute;
+      border-radius: 50%;
+      background: rgba(255, 255, 255, 0.28);
+      transform: scale(0);
+      animation: rippleAnim 0.55s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+      pointer-events: none;
+    }
+
+    html:not(.dark) .ripple-circle {
+      background: rgba(15, 23, 42, 0.12);
+    }
+
+    @keyframes rippleAnim {
+      to {
+        transform: scale(3.5);
+        opacity: 0;
+      }
+    }
+
+    /* Animasi Getar saat error / bagi 0 */
+    @keyframes shakeError {
+      0%, 100% { transform: translateX(0); }
+      20% { transform: translateX(-8px); }
+      40% { transform: translateX(8px); }
+      60% { transform: translateX(-5px); }
+      80% { transform: translateX(5px); }
+    }
+
+    .animate-shake {
+      animation: shakeError 0.38s cubic-bezier(0.36, 0.07, 0.19, 0.97) both;
+    }
+
+    /* Animasi Hasil Muncul saat tekan '=' */
+    @keyframes popResult {
+      0% {
+        transform: translateY(10px) scale(0.94);
+        opacity: 0.5;
+      }
+      100% {
+        transform: translateY(0) scale(1);
+        opacity: 1;
+      }
+    }
+
+    .animate-pop-result {
+      animation: popResult 0.28s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+    }
+
+    /* Animasi Toast */
+    @keyframes toastSlide {
+      0% { transform: translate(-50%, -14px) scale(0.95); opacity: 0; }
+      15% { transform: translate(-50%, 0) scale(1); opacity: 1; }
+      85% { transform: translate(-50%, 0) scale(1); opacity: 1; }
+      100% { transform: translate(-50%, -10px) scale(0.95); opacity: 0; }
+    }
+
+    .toast-active {
+      animation: toastSlide 2s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+    }
+
+    /* Drawer Riwayat Slide-Up */
+    .history-drawer {
+      position: absolute;
+      inset: 0;
+      background-color: var(--bg-card);
+      z-index: 40;
+      display: flex;
+      flex-direction: column;
+      transform: translateY(100%);
+      transition: transform 0.35s cubic-bezier(0.22, 1, 0.36, 1);
+      padding: max(env(safe-area-inset-top), 16px) 16px max(env(safe-area-inset-bottom), 16px);
+    }
+
+    .history-drawer.open {
+      transform: translateY(0);
+    }
+  </style>
+</head>
+<body>
+  <main class="app-shell" id="app-shell">
+    <!-- Notifikasi Toast Melayang -->
+    <div id="toast" class="pointer-events-none fixed top-6 left-1/2 -translate-x-1/2 z-50 opacity-0 bg-indigo-600 text-white text-xs font-semibold px-4 py-2 rounded-full shadow-lg flex items-center gap-2">
+      <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24">
+        <path stroke-linecap="round" stroke-linejoin="round" d="M5 13l4 4L19 7" />
+      </svg>
+      <span id="toast-text">Tersalin!</span>
+    </div>
+
+    <!-- Header Minimalis -->
+    <header class="flex items-center justify-between mb-3 px-1 shrink-0">
+      <div class="flex items-center gap-2">
+        <div class="w-2.5 h-2.5 rounded-full bg-indigo-500 animate-pulse"></div>
+        <span class="text-xs font-semibold tracking-wider uppercase opacity-70">Kalkulator Presisi</span>
+      </div>
+
+      <div class="flex items-center gap-1.5">
+        <!-- Tombol Suara Klik -->
+        <button id="btn-sound" title="Suara Tombol" aria-label="Suara Tombol" class="p-2.5 rounded-xl hover:bg-slate-500/10 active:scale-90 transition">
+          <svg id="icon-sound-on" class="w-5 h-5 hidden" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M11 5L6 9H2v6h4l5 4V5zM15.54 8.46a5 5 0 010 7.07M19.07 4.93a10 10 0 010 14.14" />
+          </svg>
+          <svg id="icon-sound-off" class="w-5 h-5 opacity-60" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M11 5L6 9H2v6h4l5 4V5zM23 9l-6 6M17 9l6 6" />
+          </svg>
+        </button>
+
+        <!-- Tombol Riwayat -->
+        <button id="btn-history" title="Riwayat Perhitungan" aria-label="Riwayat Perhitungan" class="p-2.5 rounded-xl hover:bg-slate-500/10 active:scale-90 transition relative">
+          <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z" />
+          </svg>
+          <span id="history-badge" class="hidden absolute top-2 right-2 w-2 h-2 rounded-full bg-indigo-500"></span>
+        </button>
+
+        <!-- Tombol Mode Gelap / Terang -->
+        <button id="btn-theme" title="Ganti Tema" aria-label="Ganti Tema" class="p-2.5 rounded-xl hover:bg-slate-500/10 active:scale-90 transition">
+          <svg id="icon-sun" class="w-5 h-5 text-amber-400" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+            <circle cx="12" cy="12" r="5" />
+            <path stroke-linecap="round" d="M12 1v2m0 18v2M4.22 4.22l1.42 1.42m12.72 12.72l1.42 1.42M1 12h2m18 0h2M4.22 19.78l1.42-1.42M18.36 5.64l1.42-1.42" />
+          </svg>
+          <svg id="icon-moon" class="w-5 h-5 text-slate-700 hidden" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M21 12.79A9 9 0 1111.21 3 7 7 0 0021 12.79z" />
+          </svg>
+        </button>
+      </div>
+    </header>
+
+    <!-- Panel Layar Angka -->
+    <section id="display-panel" class="display-panel mb-3.5">
+      <!-- Baris Atas: Tombol Salin & Indikator Presisi -->
+      <div class="flex items-center justify-between mb-auto">
+        <span class="text-[11px] font-medium px-2.5 py-0.5 rounded-full bg-indigo-500/10 text-indigo-500 dark:text-indigo-400">
+          100% Akurat
+        </span>
+        <button id="btn-copy" title="Salin Hasil" class="flex items-center gap-1.5 text-xs font-medium px-2.5 py-1 rounded-xl hover:bg-slate-500/10 active:scale-95 transition opacity-80 hover:opacity-100">
+          <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+            <rect x="9" y="9" width="13" height="13" rx="2" ry="2" />
+            <path d="M5 15H4a2 2 0 01-2-2V4a2 2 0 012-2h9a2 2 0 012 2v1" />
+          </svg>
+          <span>Salin</span>
+        </button>
+      </div>
+
+      <!-- Baris Ekspresi Matematika -->
+      <div id="expression-scroll" class="w-full overflow-x-auto no-scrollbar text-right mt-2">
+        <div id="expression-display" class="font-mono text-base sm:text-lg opacity-60 whitespace-nowrap min-h-[26px] transition-all duration-200">
+          &nbsp;
+        </div>
+      </div>
+
+      <!-- Baris Utama / Hasil -->
+      <div id="main-scroll" class="w-full overflow-x-auto no-scrollbar text-right mt-1">
+        <div id="main-display" class="font-mono font-bold text-4xl sm:text-5xl tracking-tight whitespace-nowrap transition-all duration-150">
+          0
+        </div>
+      </div>
+
+      <!-- Pratinjau Hasil Real-Time -->
+      <div class="w-full text-right mt-1.5 min-h-[22px]">
+        <span id="preview-display" class="font-mono text-sm font-medium text-indigo-500 dark:text-indigo-400 opacity-90 transition-opacity duration-200">
+          &nbsp;
+        </span>
+      </div>
+    </section>
+
+    <!-- Grid Tombol Sederhana & Ergonomis (4 Kolom x 6 Baris) -->
+    <section id="keypad" class="grid grid-cols-4 grid-rows-6 gap-2.5 flex-1 min-h-0">
+      <!-- Baris 1 -->
+      <button type="button" data-action="clear" class="calc-btn btn-util text-rose-500 dark:text-rose-400 font-bold">AC</button>
+      <button type="button" data-action="backspace" aria-label="Hapus Satu Digit" class="calc-btn btn-util">
+        <svg class="w-6 h-6" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+          <path stroke-linecap="round" stroke-linejoin="round" d="M21 4H8l-7 8 7 8h13a2 2 0 002-2V6a2 2 0 00-2-2zM18 9l-6 6M12 9l6 6" />
+        </svg>
+      </button>
+      <button type="button" data-action="percent" class="calc-btn btn-util">%</button>
+      <button type="button" data-operator="÷" class="calc-btn btn-op">÷</button>
+
+      <!-- Baris 2 -->
+      <button type="button" data-digit="7" class="calc-btn btn-num">7</button>
+      <button type="button" data-digit="8" class="calc-btn btn-num">8</button>
+      <button type="button" data-digit="9" class="calc-btn btn-num">9</button>
+      <button type="button" data-operator="×" class="calc-btn btn-op">×</button>
+
+      <!-- Baris 3 -->
+      <button type="button" data-digit="4" class="calc-btn btn-num">4</button>
+      <button type="button" data-digit="5" class="calc-btn btn-num">5</button>
+      <button type="button" data-digit="6" class="calc-btn btn-num">6</button>
+      <button type="button" data-operator="−" class="calc-btn btn-op">−</button>
+
+      <!-- Baris 4 -->
+      <button type="button" data-digit="1" class="calc-btn btn-num">1</button>
+      <button type="button" data-digit="2" class="calc-btn btn-num">2</button>
+      <button type="button" data-digit="3" class="calc-btn btn-num">3</button>
+      <button type="button" data-operator="+" class="calc-btn btn-op">+</button>
+
+      <!-- Baris 5: 0, 00, 000, Titik Desimal -->
+      <button type="button" data-digit="0" class="calc-btn btn-num">0</button>
+      <button type="button" data-zeros="00" class="calc-btn btn-multi-zero">00</button>
+      <button type="button" data-zeros="000" class="calc-btn btn-multi-zero">000</button>
+      <button type="button" data-action="decimal" class="calc-btn btn-num font-bold">.</button>
+
+      <!-- Baris 6: Ubah Tanda (±) dan Tombol Sama Dengan (=) Lebar 3 Kolom -->
+      <button type="button" data-action="negate" class="calc-btn btn-util">±</button>
+      <button type="button" data-action="equals" class="calc-btn btn-equals col-span-3">=</button>
+    </section>
+
+    <!-- Panel Slide-Up Riwayat Perhitungan -->
+    <aside id="history-drawer" class="history-drawer" aria-hidden="true">
+      <div class="flex items-center justify-between pb-3 border-b border-slate-500/15">
+        <div class="flex items-center gap-2">
+          <svg class="w-5 h-5 text-indigo-500" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z" />
+          </svg>
+          <h2 class="font-bold text-base">Riwayat Perhitungan</h2>
+        </div>
+        <div class="flex items-center gap-2">
+          <button id="btn-clear-history" class="text-xs font-semibold text-rose-500 hover:bg-rose-500/10 px-3 py-1.5 rounded-xl transition">
+            Hapus Semua
+          </button>
+          <button id="btn-close-history" aria-label="Tutup Riwayat" class="p-2 rounded-xl hover:bg-slate-500/10 transition">
+            <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12" />
+            </svg>
+          </button>
+        </div>
+      </div>
+
+      <div id="history-list" class="flex-1 overflow-y-auto py-3 space-y-2.5 no-scrollbar">
+        <!-- Item riwayat dirender lewat JavaScript -->
+      </div>
+    </aside>
+  </main>
+
+  <script>
+    /**
+     * =========================================================================
+     * MESIN ARITMETIKA DESIMAL EKSAK (BERBASIS BIGINT)
+     * Menghilangkan bug floating-point IEEE 754 (contoh: 0.1 + 0.2 = 0.3 persis)
+     * Mendukung angka jutaan, miliaran, triliunan, hingga puluhan digit tanpa error.
+     * =========================================================================
+     */
+    const ExactMath = (() => {
+      // Maksimum presisi pecahan desimal untuk operasi pembagian
+      const MAX_DIV_DECIMALS = 14;
+
+      function pow10(exp) {
+        return 10n ** BigInt(exp);
+      }
+
+      // Mengurai string angka desimal (misal "-12.340") menjadi { num: -1234n, scale: 2 }
+      function parseDecimal(str) {
+        let s = String(str).trim();
+        if (!s || s === '-' || s === '.') return { num: 0n, scale: 0 };
+
+        // Tangani notasi ilmiah jika ada
+        if (s.includes('e') || s.includes('E')) {
+          const [base, expPart] = s.toLowerCase().split('e');
+          const exp = parseInt(expPart, 10);
+          const parsedBase = parseDecimal(base);
+          if (exp >= 0) {
+            if (parsedBase.scale <= exp) {
+              return { num: parsedBase.num * pow10(exp - parsedBase.scale), scale: 0 };
+            }
+            return { num: parsedBase.num, scale: parsedBase.scale - exp };
+          } else {
+            return { num: parsedBase.num, scale: parsedBase.scale + Math.abs(exp) };
+          }
+        }
+
+        let sign = 1n;
+        if (s.startsWith('-')) {
+          sign = -1n;
+          s = s.slice(1);
+        } else if (s.startsWith('+')) {
+          s = s.slice(1);
+        }
+
+        const parts = s.split('.');
+        const intPart = parts[0] || '0';
+        const fracPart = parts[1] || '';
+        const digits = (intPart + fracPart).replace(/^0+(?=\d)/, '') || '0';
+        const num = sign * BigInt(digits);
+        return normalize({ num, scale: fracPart.length });
+      }
+
+      // Menghapus angka nol berlebih di belakang koma
+      function normalize({ num, scale }) {
+        if (num === 0n) return { num: 0n, scale: 0 };
+        while (scale > 0 && num % 10n === 0n) {
+          num /= 10n;
+          scale--;
+        }
+        return { num, scale };
+      }
+
+      // Mengubah objek { num, scale } kembali menjadi string angka baku
+      function toPlainString(dec) {
+        const { num, scale } = normalize(dec);
+        if (num === 0n) return '0';
+        const isNeg = num < 0n;
+        const absStr = (isNeg ? -num : num).toString();
+
+        if (scale === 0) {
+          return (isNeg ? '-' : '') + absStr;
+        }
+
+        if (absStr.length <= scale) {
+          const padded = absStr.padStart(scale + 1, '0');
+          const intPart = padded.slice(0, padded.length - scale);
+          const fracPart = padded.slice(padded.length - scale).replace(/0+$/, '');
+          return (isNeg ? '-' : '') + intPart + (fracPart ? '.' + fracPart : '');
+        }
+
+        const splitIdx = absStr.length - scale;
+        const intPart = absStr.slice(0, splitIdx);
+        const fracPart = absStr.slice(splitIdx).replace(/0+$/, '');
+        return (isNeg ? '-' : '') + intPart + (fracPart ? '.' + fracPart : '');
+      }
+
+      function add(aStr, bStr) {
+        const a = parseDecimal(aStr);
+        const b = parseDecimal(bStr);
+        const maxScale = Math.max(a.scale, b.scale);
+        const aScaled = a.num * pow10(maxScale - a.scale);
+        const bScaled = b.num * pow10(maxScale - b.scale);
+        return toPlainString({ num: aScaled + bScaled, scale: maxScale });
+      }
+
+      function sub(aStr, bStr) {
+        const a = parseDecimal(aStr);
+        const b = parseDecimal(bStr);
+        const maxScale = Math.max(a.scale, b.scale);
+        const aScaled = a.num * pow10(maxScale - a.scale);
+        const bScaled = b.num * pow10(maxScale - b.scale);
+        return toPlainString({ num: aScaled - bScaled, scale: maxScale });
+      }
+
+      function mul(aStr, bStr) {
+        const a = parseDecimal(aStr);
+        const b = parseDecimal(bStr);
+        return toPlainString({ num: a.num * b.num, scale: a.scale + b.scale });
+      }
+
+      function div(aStr, bStr) {
+        const a = parseDecimal(aStr);
+        const b = parseDecimal(bStr);
+        if (b.num === 0n) {
+          throw new Error('DIV_ZERO');
+        }
+        if (a.num === 0n) return '0';
+
+        // Samakan skala awal terlebih dahulu
+        const scaleDiff = b.scale - a.scale;
+        let numerator = a.num;
+        let denominator = b.num;
+
+        if (scaleDiff > 0) {
+          numerator *= pow10(scaleDiff);
+        } else if (scaleDiff < 0) {
+          denominator *= pow10(-scaleDiff);
+        }
+
+        // Kalikan pembilang dengan 10^(MAX_DIV_DECIMALS + 1) untuk pembulatan akurat
+        const extraPrecision = MAX_DIV_DECIMALS + 1;
+        const scaledNumerator = numerator * pow10(extraPrecision);
+        let quotient = scaledNumerator / denominator;
+
+        // Pembulatan half-up pada digit ekstra terakhir
+        const remainder = quotient % 10n;
+        quotient /= 10n;
+        if (remainder >= 5n) quotient += 1n;
+        if (remainder <= -5n) quotient -= 1n;
+
+        return toPlainString({ num: quotient, scale: MAX_DIV_DECIMALS });
+      }
+
+      // Evaluasi array token [angka, operator, angka, ...] dengan prioritas PEMDAS (× dan ÷ lebih dulu)
+      function evaluateTokens(tokens) {
+        if (!tokens || tokens.length === 0) return '0';
+
+        const cleanTokens = [...tokens];
+        // Jika token terakhir adalah operator tanpa angka setelahnya, abaikan untuk pratinjau
+        if (['+', '−', '×', '÷'].includes(cleanTokens[cleanTokens.length - 1])) {
+          cleanTokens.pop();
+        }
+        if (cleanTokens.length === 0) return '0';
+        if (cleanTokens.length === 1) return toPlainString(parseDecimal(cleanTokens[0]));
+
+        // Tahap 1: Perkalian & Pembagian
+        const pass1 = [cleanTokens[0]];
+        for (let i = 1; i < cleanTokens.length; i += 2) {
+          const op = cleanTokens[i];
+          const nextVal = cleanTokens[i + 1];
+          if (op === '×') {
+            pass1[pass1.length - 1] = mul(pass1[pass1.length - 1], nextVal);
+          } else if (op === '÷') {
+            pass1[pass1.length - 1] = div(pass1[pass1.length - 1], nextVal);
+          } else {
+            pass1.push(op, nextVal);
+          }
+        }
+
+        // Tahap 2: Penjumlahan & Pengurangan
+        let result = pass1[0];
+        for (let i = 1; i < pass1.length; i += 2) {
+          const op = pass1[i];
+          const nextVal = pass1[i + 1];
+          if (op === '+') {
+            result = add(result, nextVal);
+          } else if (op === '−') {
+            result = sub(result, nextVal);
+          }
+        }
+
+        return result;
+      }
+
+      return { add, sub, mul, div, evaluateTokens, toPlainString, parseDecimal };
+    })();
+
+    /**
+     * =========================================================================
+     * STATE & LOGIKA INTERAKSI KALKULATOR
+     * =========================================================================
+     */
+    const state = {
+      tokens: [],            // Menyimpan urutan operand & operator sebelumnya, misal: ['150000', '+', '25000']
+      currentInput: '0',     // Operand yang sedang diketik saat ini
+      justEvaluated: false,  // Menandai jika tombol '=' baru saja ditekan
+      hasError: false,       // Menandai status error (misal bagi 0)
+      soundEnabled: false,   // Suara klik lembut opsional
+      history: [],           // Riwayat perhitungan tersimpan di localStorage
+    };
+
+    const MAX_INPUT_DIGITS = 18;
+    const HISTORY_STORAGE_KEY = 'kalkulator_presisi_history_v1';
+    const THEME_STORAGE_KEY = 'kalkulator_presisi_theme_v1';
+
+    // Referensi Elemen DOM
+    const elAppShell = document.getElementById('app-shell');
+    const elDisplayPanel = document.getElementById('display-panel');
+    const elExprDisplay = document.getElementById('expression-display');
+    const elMainDisplay = document.getElementById('main-display');
+    const elPreviewDisplay = document.getElementById('preview-display');
+    const elExprScroll = document.getElementById('expression-scroll');
+    const elMainScroll = document.getElementById('main-scroll');
+    const elHistoryDrawer = document.getElementById('history-drawer');
+    const elHistoryList = document.getElementById('history-list');
+    const elHistoryBadge = document.getElementById('history-badge');
+
+    // Web Audio API Synthesizer untuk efek suara klik lembut tanpa file eksternal
+    let audioCtx = null;
+    function playClickSound(type = 'tap') {
+      if (!state.soundEnabled) return;
+      try {
+        if (!audioCtx) {
+          audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+        }
+        if (audioCtx.state === 'suspended') {
+          audioCtx.resume();
+        }
+        const osc = audioCtx.createOscillator();
+        const gain = audioCtx.createGain();
+        osc.type = 'sine';
+        const now = audioCtx.currentTime;
+
+        if (type === 'equals') {
+          osc.frequency.setValueAtTime(520, now);
+          osc.frequency.exponentialRampToValueAtTime(780, now + 0.065);
+          gain.gain.setValueAtTime(0.08, now);
+          gain.gain.exponentialRampToValueAtTime(0.001, now + 0.07);
+        } else if (type === 'clear') {
+          osc.frequency.setValueAtTime(340, now);
+          osc.frequency.exponentialRampToValueAtTime(220, now + 0.055);
+          gain.gain.setValueAtTime(0.06, now);
+          gain.gain.exponentialRampToValueAtTime(0.001, now + 0.06);
+        } else {
+          osc.frequency.setValueAtTime(600, now);
+          osc.frequency.exponentialRampToValueAtTime(320, now + 0.035);
+          gain.gain.setValueAtTime(0.05, now);
+          gain.gain.exponentialRampToValueAtTime(0.001, now + 0.04);
+        }
+
+        osc.connect(gain);
+        gain.connect(audioCtx.destination);
+        osc.start(now);
+        osc.stop(now + 0.075);
+      } catch (_) {}
+    }
+
+    // Haptic Feedback (Getar halus di HP)
+    function triggerHaptic(duration = 12) {
+      if (navigator.vibrate) {
+        try {
+          navigator.vibrate(duration);
+        } catch (_) {}
+      }
+    }
+
+    // Format angka dengan pemisah ribuan koma (contoh: 1,000,000.25) sambil mempertahankan koma desimal yang sedang diketik
+    function formatNumberDisplay(rawStr) {
+      if (rawStr === 'Tidak bisa dibagi 0') return rawStr;
+      if (!rawStr) return '0';
+
+      const isNegative = rawStr.startsWith('-');
+      const unsigned = isNegative ? rawStr.slice(1) : rawStr;
+      const hasDot = unsigned.includes('.');
+      const [intPartRaw, fracPart] = unsigned.split('.');
+
+      const intPart = intPartRaw || '0';
+      const formattedInt = intPart.replace(/\B(?=(\d{3})+(?!\d))/g, ',');
+
+      let formatted = (isNegative ? '-' : '') + formattedInt;
+      if (hasDot) {
+        formatted += '.' + (fracPart !== undefined ? fracPart : '');
+      }
+      return formatted;
+    }
+
+    // Hitung jumlah digit murni dalam string angka
+    function countDigits(str) {
+      return str.replace(/[^0-9]/g, '').length;
+    }
+
+    // Animasi getar saat error
+    function triggerErrorShake(message = 'Tidak bisa dibagi 0') {
+      state.hasError = true;
+      state.currentInput = message;
+      state.tokens = [];
+      state.justEvaluated = false;
+      triggerHaptic([30, 40, 30]);
+
+      elDisplayPanel.classList.remove('animate-shake');
+      void elDisplayPanel.offsetWidth;
+      elDisplayPanel.classList.add('animate-shake');
+      render();
+    }
+
+    // Reset otomatis jika user mengetik setelah error
+    function clearErrorIfNeeded() {
+      if (state.hasError) {
+        state.hasError = false;
+        state.currentInput = '0';
+        state.tokens = [];
+      }
+    }
+
+    // Input digit tunggal ('0' - '9')
+    function inputDigit(digit) {
+      clearErrorIfNeeded();
+
+      if (state.justEvaluated) {
+        state.tokens = [];
+        state.currentInput = digit;
+        state.justEvaluated = false;
+        render();
+        return;
+      }
+
+      if (countDigits(state.currentInput) >= MAX_INPUT_DIGITS) {
+        showToast('Maksimal 18 digit tercapai');
+        return;
+      }
+
+      if (state.currentInput === '0') {
+        state.currentInput = digit;
+      } else if (state.currentInput === '-0') {
+        state.currentInput = '-' + digit;
+      } else {
+        state.currentInput += digit;
+      }
+      render();
+    }
+
+    // Logika Cerdas Tombol '00' dan '000'
+    function inputMultiZero(zeros) {
+      clearErrorIfNeeded();
+
+      if (state.justEvaluated) {
+        state.tokens = [];
+        state.currentInput = '0';
+        state.justEvaluated = false;
+        render();
+        return;
+      }
+
+      // Jika operand saat ini bernilai '0' atau '-0', tetap pertahankan '0' (tidak menjadi '000')
+      if (state.currentInput === '0' || state.currentInput === '-0') {
+        return;
+      }
+
+      const currentDigits = countDigits(state.currentInput);
+      if (currentDigits >= MAX_INPUT_DIGITS) {
+        showToast('Maksimal 18 digit tercapai');
+        return;
+      }
+
+      // Potong jumlah nol jika mendekati batas maksimum digit
+      const allowedZeros = zeros.slice(0, MAX_INPUT_DIGITS - currentDigits);
+      state.currentInput += allowedZeros;
+      render();
+    }
+
+    // Input titik desimal '.'
+    function inputDecimal() {
+      clearErrorIfNeeded();
+
+      if (state.justEvaluated) {
+        state.tokens = [];
+        state.currentInput = '0.';
+        state.justEvaluated = false;
+        render();
+        return;
+      }
+
+      if (!state.currentInput.includes('.')) {
+        state.currentInput += '.';
+        render();
+      }
+    }
+
+    // Input operator ('+', '−', '×', '÷')
+    function inputOperator(op) {
+      if (state.hasError) {
+        clearErrorIfNeeded();
+      }
+
+      // Bersihkan titik desimal menggantung di akhir (misal "12." -> "12")
+      let cleanCurrent = state.currentInput;
+      if (cleanCurrent.endsWith('.')) {
+        cleanCurrent = cleanCurrent.slice(0, -1);
+      }
+      if (cleanCurrent === '' || cleanCurrent === '-') {
+        cleanCurrent = '0';
+      }
+
+      if (state.justEvaluated) {
+        state.tokens = [cleanCurrent, op];
+        state.currentInput = '0';
+        state.justEvaluated = false;
+        render();
+        return;
+      }
+
+      // Jika user menekan operator berurutan saat currentInput masih '0' dan belum diketik, ganti operator terakhir
+      if (
+        state.tokens.length >= 2 &&
+        state.currentInput === '0' &&
+        !state.justEvaluated &&
+        elMainDisplay.dataset.userTypedZero !== 'true'
+      ) {
+        state.tokens[state.tokens.length - 1] = op;
+      } else {
+        state.tokens.push(cleanCurrent, op);
+        state.currentInput = '0';
+      }
+
+      elMainDisplay.dataset.userTypedZero = 'false';
+      render();
+    }
+
+    // Tombol Hapus Satu Karakter ('⌫')
+    function handleBackspace() {
+      if (state.hasError) {
+        handleClear();
+        return;
+      }
+
+      if (state.justEvaluated) {
+        state.justEvaluated = false;
+        render();
+        return;
+      }
+
+      if (state.currentInput.length > 1) {
+        state.currentInput = state.currentInput.slice(0, -1);
+        if (state.currentInput === '-' || state.currentInput === '-0') {
+          state.currentInput = '0';
+        }
+      } else if (state.currentInput !== '0') {
+        state.currentInput = '0';
+      } else if (state.tokens.length >= 2) {
+        // Jika input sekarang sudah 0 dan ada ekspresi sebelumnya, tarik kembali operand & operator terakhir
+        state.tokens.pop(); // Hapus operator
+        state.currentInput = state.tokens.pop() || '0';
+      }
+
+      render();
+    }
+
+    // Tombol Bersihkan Semua ('AC')
+    function handleClear() {
+      state.tokens = [];
+      state.currentInput = '0';
+      state.justEvaluated = false;
+      state.hasError = false;
+      elMainDisplay.dataset.userTypedZero = 'false';
+      render();
+    }
+
+    // Tombol Ubah Tanda Positif/Negatif ('±')
+    function handleNegate() {
+      if (state.hasError) return;
+      if (state.currentInput === '0' || state.currentInput === '0.') return;
+
+      if (state.currentInput.startsWith('-')) {
+        state.currentInput = state.currentInput.slice(1);
+      } else {
+        state.currentInput = '-' + state.currentInput;
+      }
+      state.justEvaluated = false;
+      render();
+    }
+
+    // Tombol Persen ('%')
+    function handlePercent() {
+      if (state.hasError) return;
+      try {
+        let val = state.currentInput.endsWith('.')
+          ? state.currentInput.slice(0, -1)
+          : state.currentInput;
+
+        // Jika dalam operasi + atau − (misal: 200 + 10%), hitung 10% dari basis sebelumnya (200 * 0.1 = 20)
+        if (state.tokens.length >= 2) {
+          const lastOp = state.tokens[state.tokens.length - 1];
+          if (lastOp === '+' || lastOp === '−') {
+            const baseVal = ExactMath.evaluateTokens(state.tokens.slice(0, -1));
+            const pctAmount = ExactMath.div(ExactMath.mul(baseVal, val), '100');
+            state.currentInput = pctAmount;
+            state.justEvaluated = false;
+            render();
+            return;
+          }
+        }
+
+        // Standar: bagi 100 secara eksak
+        state.currentInput = ExactMath.div(val, '100');
+        state.justEvaluated = false;
+        render();
+      } catch (_) {
+        triggerErrorShake();
+      }
+    }
+
+    // Tombol Sama Dengan ('=')
+    function handleEquals() {
+      if (state.hasError) return;
+
+      let cleanCurrent = state.currentInput;
+      if (cleanCurrent.endsWith('.')) {
+        cleanCurrent = cleanCurrent.slice(0, -1);
+      }
+
+      if (state.tokens.length === 0) {
+        state.currentInput = ExactMath.toPlainString(ExactMath.parseDecimal(cleanCurrent));
+        state.justEvaluated = true;
+        animateEqualsResult();
+        render();
+        return;
+      }
+
+      const fullTokens = [...state.tokens, cleanCurrent];
+      const formattedExpr = fullTokens
+        .map((t, idx) => (idx % 2 === 0 ? formatNumberDisplay(t) : ` ${t} `))
+        .join('');
+
+      try {
+        const result = ExactMath.evaluateTokens(fullTokens);
+        saveToHistory(formattedExpr, result);
+
+        state.tokens = [];
+        state.currentInput = result;
+        state.justEvaluated = true;
+        animateEqualsResult();
+        render(formattedExpr + ' =');
+      } catch (err) {
+        if (err && err.message === 'DIV_ZERO') {
+          triggerErrorShake('Tidak bisa dibagi 0');
+        } else {
+          triggerErrorShake('Kesalahan Hitung');
+        }
+      }
+    }
+
+    function animateEqualsResult() {
+      elMainDisplay.classList.remove('animate-pop-result');
+      void elMainDisplay.offsetWidth;
+      elMainDisplay.classList.add('animate-pop-result');
+    }
+
+    // Render Tampilan Layar & Pratinjau Real-Time
+    function render(customTopExpr = null) {
+      // 1. Render Ekspresi Atas
+      if (customTopExpr !== null) {
+        elExprDisplay.textContent = customTopExpr;
+      } else if (state.tokens.length > 0) {
+        const exprText = state.tokens
+          .map((t, idx) => (idx % 2 === 0 ? formatNumberDisplay(t) : ` ${t} `))
+          .join('');
+        elExprDisplay.textContent = exprText;
+      } else {
+        elExprDisplay.innerHTML = '&nbsp;';
+      }
+
+      // 2. Render Angka Utama
+      const formattedMain = formatNumberDisplay(state.currentInput);
+      elMainDisplay.textContent = formattedMain;
+
+      // Sesuaikan ukuran font otomatis agar angka panjang tetap rapi
+      const len = formattedMain.length;
+      elMainDisplay.classList.remove('text-4xl', 'sm:text-5xl', 'text-3xl', 'sm:text-4xl', 'text-2xl', 'sm:text-3xl', 'text-xl', 'text-rose-500');
+      if (state.hasError) {
+        elMainDisplay.classList.add('text-2xl', 'sm:text-3xl', 'text-rose-500');
+      } else if (len <= 11) {
+        elMainDisplay.classList.add('text-4xl', 'sm:text-5xl');
+      } else if (len <= 15) {
+        elMainDisplay.classList.add('text-3xl', 'sm:text-4xl');
+      } else if (len <= 20) {
+        elMainDisplay.classList.add('text-2xl', 'sm:text-3xl');
+      } else {
+        elMainDisplay.classList.add('text-xl');
+      }
+
+      // 3. Render Pratinjau Hasil Langsung (Live Preview)
+      if (!state.hasError && !state.justEvaluated && state.tokens.length >= 2) {
+        try {
+          const cleanCurr = state.currentInput.endsWith('.')
+            ? state.currentInput.slice(0, -1)
+            : state.currentInput;
+          const previewVal = ExactMath.evaluateTokens([...state.tokens, cleanCurr]);
+          elPreviewDisplay.textContent = '= ' + formatNumberDisplay(previewVal);
+        } catch (err) {
+          if (err && err.message === 'DIV_ZERO') {
+            elPreviewDisplay.textContent = 'Tidak bisa dibagi 0';
+          } else {
+            elPreviewDisplay.innerHTML = '&nbsp;';
+          }
+        }
+      } else {
+        elPreviewDisplay.innerHTML = '&nbsp;';
+      }
+
+      // Gulir layar ke kanan agar digit terbaru selalu terlihat
+      elExprScroll.scrollLeft = elExprScroll.scrollWidth;
+      elMainScroll.scrollLeft = elMainScroll.scrollWidth;
+    }
+
+    /**
+     * =========================================================================
+     * RIWAYAT PERHITUNGAN (LOCALSTORAGE)
+     * =========================================================================
+     */
+    function loadHistory() {
+      try {
+        const saved = localStorage.getItem(HISTORY_STORAGE_KEY);
+        if (saved) {
+          state.history = JSON.parse(saved);
+        }
+      } catch (_) {
+        state.history = [];
+      }
+      renderHistory();
+    }
+
+    function saveToHistory(expression, rawResult) {
+      const entry = {
+        id: Date.now(),
+        expression,
+        rawResult,
+        formattedResult: formatNumberDisplay(rawResult),
+      };
+      state.history.unshift(entry);
+      if (state.history.length > 30) {
+        state.history.pop();
+      }
+      try {
+        localStorage.setItem(HISTORY_STORAGE_KEY, JSON.stringify(state.history));
+      } catch (_) {}
+      renderHistory();
+    }
+
+    function renderHistory() {
+      if (state.history.length > 0) {
+        elHistoryBadge.classList.remove('hidden');
+      } else {
+        elHistoryBadge.classList.add('hidden');
+      }
+
+      if (state.history.length === 0) {
+        elHistoryList.innerHTML = `
+          <div class="h-full flex flex-col items-center justify-center text-center opacity-50 py-12">
+            <svg class="w-12 h-12 mb-3 stroke-1" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M9 7h6m0 10v-3m-3 3h.01M9 17h.01M9 14h.01M12 14h.01M15 11h.01M12 11h.01M9 11h.01M7 21h10a2 2 0 002-2V5a2 2 0 00-2-2H7a2 2 0 00-2 2v14a2 2 0 002 2z" />
+            </svg>
+            <p class="text-sm font-medium">Belum ada riwayat hitungan</p>
+            <p class="text-xs mt-1">Tekan tombol = untuk menyimpan hasil</p>
+          </div>
+        `;
+        return;
+      }
+
+      elHistoryList.innerHTML = state.history
+        .map(
+          (item) => `
+          <button type="button" data-reuse-result="${item.rawResult}" class="w-full text-right p-3.5 rounded-2xl bg-slate-500/5 hover:bg-indigo-500/10 border border-slate-500/10 transition active:scale-[0.98] flex flex-col gap-1">
+            <span class="font-mono text-xs opacity-60 break-all">${item.expression}</span>
+            <span class="font-mono text-lg font-bold text-indigo-500 dark:text-indigo-400 break-all">= ${item.formattedResult}</span>
+          </button>
+        `
+        )
+        .join('');
+    }
+
+    // Event delegation untuk memakai ulang hasil dari riwayat
+    elHistoryList.addEventListener('click', (e) => {
+      const itemBtn = e.target.closest('[data-reuse-result]');
+      if (!itemBtn) return;
+      const rawVal = itemBtn.getAttribute('data-reuse-result');
+      clearErrorIfNeeded();
+      state.currentInput = rawVal;
+      state.justEvaluated = false;
+      closeHistoryDrawer();
+      render();
+      showToast('Angka dimuat ke layar');
+    });
+
+    function openHistoryDrawer() {
+      elHistoryDrawer.classList.add('open');
+      elHistoryDrawer.setAttribute('aria-hidden', 'false');
+    }
+
+    function closeHistoryDrawer() {
+      elHistoryDrawer.classList.remove('open');
+      elHistoryDrawer.setAttribute('aria-hidden', 'true');
+    }
+
+    /**
+     * =========================================================================
+     * EFEK RIPPLE, TEMA, SALIN HASIL & KEYBOARD FISIK
+     * =========================================================================
+     */
+    function createRipple(button, clientX, clientY) {
+      const rect = button.getBoundingClientRect();
+      const size = Math.max(rect.width, rect.height);
+      const circle = document.createElement('span');
+      circle.className = 'ripple-circle';
+      circle.style.width = circle.style.height = `${size}px`;
+
+      const x = clientX ? clientX - rect.left - size / 2 : rect.width / 2 - size / 2;
+      const y = clientY ? clientY - rect.top - size / 2 : rect.height / 2 - size / 2;
+      circle.style.left = `${x}px`;
+      circle.style.top = `${y}px`;
+
+      button.appendChild(circle);
+      circle.addEventListener('animationend', () => circle.remove());
+    }
+
+    // Toast Notifikasi
+    let toastTimer = null;
+    function showToast(msg) {
+      const toast = document.getElementById('toast');
+      const toastText = document.getElementById('toast-text');
+      toastText.textContent = msg;
+      toast.classList.remove('toast-active');
+      void toast.offsetWidth;
+      toast.classList.add('toast-active');
+      clearTimeout(toastTimer);
+      toastTimer = setTimeout(() => {
+        toast.classList.remove('toast-active');
+      }, 2050);
+    }
+
+    // Salin hasil ke clipboard (aman di dalam iframe & mobile browser)
+    function copyCurrentResult() {
+      if (state.hasError) return;
+      const textToCopy = formatNumberDisplay(state.currentInput);
+      const tempArea = document.createElement('textarea');
+      tempArea.value = textToCopy;
+      tempArea.style.position = 'fixed';
+      tempArea.style.opacity = '0';
+      document.body.appendChild(tempArea);
+      tempArea.select();
+      try {
+        document.execCommand('copy');
+        triggerHaptic(15);
+        showToast(`Tersalin: ${textToCopy}`);
+      } catch (_) {
+        showToast('Gagal menyalin');
+      }
+      document.body.removeChild(tempArea);
+    }
+
+    // Manajemen Tema Gelap / Terang
+    function applyTheme(isDark) {
+      const html = document.documentElement;
+      const metaTheme = document.getElementById('theme-color-meta');
+      const iconSun = document.getElementById('icon-sun');
+      const iconMoon = document.getElementById('icon-moon');
+
+      if (isDark) {
+        html.classList.add('dark');
+        metaTheme.setAttribute('content', '#0f172a');
+        iconSun.classList.remove('hidden');
+        iconMoon.classList.add('hidden');
+      } else {
+        html.classList.remove('dark');
+        metaTheme.setAttribute('content', '#ffffff');
+        iconSun.classList.add('hidden');
+        iconMoon.classList.remove('hidden');
+      }
+      try {
+        localStorage.setItem(THEME_STORAGE_KEY, isDark ? 'dark' : 'light');
+      } catch (_) {}
+    }
+
+    // Event Listener Keypad
+    document.getElementById('keypad').addEventListener('pointerdown', (e) => {
+      const btn = e.target.closest('.calc-btn');
+      if (!btn) return;
+
+      createRipple(btn, e.clientX, e.clientY);
+      triggerHaptic(10);
+
+      const digit = btn.dataset.digit;
+      const zeros = btn.dataset.zeros;
+      const operator = btn.dataset.operator;
+      const action = btn.dataset.action;
+
+      if (digit !== undefined) {
+        if (digit === '0') elMainDisplay.dataset.userTypedZero = 'true';
+        playClickSound('tap');
+        inputDigit(digit);
+      } else if (zeros !== undefined) {
+        playClickSound('tap');
+        inputMultiZero(zeros);
+      } else if (operator !== undefined) {
+        playClickSound('tap');
+        inputOperator(operator);
+      } else if (action) {
+        switch (action) {
+          case 'decimal':
+            playClickSound('tap');
+            inputDecimal();
+            break;
+          case 'backspace':
+            playClickSound('clear');
+            handleBackspace();
+            break;
+          case 'clear':
+            playClickSound('clear');
+            handleClear();
+            break;
+          case 'negate':
+            playClickSound('tap');
+            handleNegate();
+            break;
+          case 'percent':
+            playClickSound('tap');
+            handlePercent();
+            break;
+          case 'equals':
+            playClickSound('equals');
+            triggerHaptic(18);
+            handleEquals();
+            break;
+        }
+      }
+    });
+
+    // Event Listener Tombol Header
+    document.getElementById('btn-copy').addEventListener('click', copyCurrentResult);
+    document.getElementById('btn-history').addEventListener('click', openHistoryDrawer);
+    document.getElementById('btn-close-history').addEventListener('click', closeHistoryDrawer);
+    document.getElementById('btn-clear-history').addEventListener('click', () => {
+      state.history = [];
+      try {
+        localStorage.removeItem(HISTORY_STORAGE_KEY);
+      } catch (_) {}
+      renderHistory();
+      showToast('Riwayat dibersihkan');
+    });
+
+    document.getElementById('btn-theme').addEventListener('click', () => {
+      const isCurrentlyDark = document.documentElement.classList.contains('dark');
+      applyTheme(!isCurrentlyDark);
+      triggerHaptic(12);
+    });
+
+    document.getElementById('btn-sound').addEventListener('click', () => {
+      state.soundEnabled = !state.soundEnabled;
+      document.getElementById('icon-sound-on').classList.toggle('hidden', !state.soundEnabled);
+      document.getElementById('icon-sound-off').classList.toggle('hidden', state.soundEnabled);
+      if (state.soundEnabled) playClickSound('equals');
+      showToast(state.soundEnabled ? 'Suara tombol aktif' : 'Suara tombol nonaktif');
+    });
+
+    // Dukungan Penuh Keyboard Fisik (PC/Laptop)
+    window.addEventListener('keydown', (e) => {
+      if (elHistoryDrawer.classList.contains('open')) {
+        if (e.key === 'Escape') closeHistoryDrawer();
+        return;
+      }
+
+      const key = e.key;
+      let targetSelector = null;
+
+      if (key >= '0' && key <= '9') {
+        inputDigit(key);
+        targetSelector = `[data-digit="${key}"]`;
+      } else if (key === '.' || key === ',') {
+        e.preventDefault();
+        inputDecimal();
+        targetSelector = `[data-action="decimal"]`;
+      } else if (key === '+') {
+        inputOperator('+');
+        targetSelector = `[data-operator="+"]`;
+      } else if (key === '-') {
+        inputOperator('−');
+        targetSelector = `[data-operator="−"]`;
+      } else if (key === '*' || key.toLowerCase() === 'x') {
+        inputOperator('×');
+        targetSelector = `[data-operator="×"]`;
+      } else if (key === '/') {
+        e.preventDefault();
+        inputOperator('÷');
+        targetSelector = `[data-operator="÷"]`;
+      } else if (key === 'Enter' || key === '=') {
+        e.preventDefault();
+        handleEquals();
+        targetSelector = `[data-action="equals"]`;
+      } else if (key === 'Backspace') {
+        handleBackspace();
+        targetSelector = `[data-action="backspace"]`;
+      } else if (key === 'Escape' || key === 'Delete') {
+        handleClear();
+        targetSelector = `[data-action="clear"]`;
+      } else if (key === '%') {
+        handlePercent();
+        targetSelector = `[data-action="percent"]`;
+      }
+
+      if (targetSelector) {
+        const btn = document.querySelector(targetSelector);
+        if (btn) {
+          btn.classList.add('is-pressed');
+          createRipple(btn);
+          setTimeout(() => btn.classList.remove('is-pressed'), 140);
+        }
+      }
+    });
+
+    // Inisialisasi Awal
+    (function init() {
+      try {
+        const savedTheme = localStorage.getItem(THEME_STORAGE_KEY);
+        if (savedTheme === 'light') {
+          applyTheme(false);
+        } else {
+          applyTheme(true);
+        }
+      } catch (_) {
+        applyTheme(true);
+      }
+      loadHistory();
+      render();
+    })();
+  </script>
+</body>
+</html>
